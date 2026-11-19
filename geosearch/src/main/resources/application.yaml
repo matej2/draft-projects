@@ -1,0 +1,6 @@
+spring:
+  ai:
+    enabled: ${AI_ENABLED:false}
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
