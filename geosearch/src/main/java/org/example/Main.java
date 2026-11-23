@@ -6,6 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -22,9 +23,8 @@ public class Main {
             String response = wikiService.getPageContent("Dobrna");
             System.out.println(response);
 
-            //String summary = geminiService.getAnswer(response);
-
-            System.out.println("summary");
+            String summary = geminiService.getAnswer(response);
+            System.out.println(summary);
         };
 
     }
