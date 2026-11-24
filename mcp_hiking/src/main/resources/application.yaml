@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: mcp_hiking
+  ai:
+    mcp:
+      server:
+        name: mcp_hiking
+        version: 0.1.1
+        protocol: streamable
+        stdio: false
+        type: sync
