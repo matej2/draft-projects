@@ -22,6 +22,9 @@ spring:
     google:
       genai:
         api-key: ${GEMINI_API_KEY}
+    mcp:
+      server:
+        protocol: STREAMABLE
 server:
   port: ${APP_PORT}
 
