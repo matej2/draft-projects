@@ -5,7 +5,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     CREATE TABLE IF NOT EXISTS client (
         id serial primary key,
         username varchar(100),
-        password varchar(100),
+        password varchar(255),
         role varchar(100)
     );
 
@@ -15,5 +15,5 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     GRANT USAGE, SELECT ON SEQUENCE client_id_seq TO $APP_USERNAME;
 
     INSERT INTO client (username, password)
-    VALUES ('user','\$2a\$12\$ip0YtDAPcYcWaCq6SWFWoeR60hZX6O4Akw47QFGBtHh2nvM1QKm96');
+    VALUES ('user','\$2a\$12\$OW5RrNKnsNe4tUj9PvhREeuPZN7WI3Bh3/XomQq68bWaJvOAS7rY.');
 EOSQL
