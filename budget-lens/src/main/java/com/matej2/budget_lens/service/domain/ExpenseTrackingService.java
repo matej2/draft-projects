@@ -10,6 +10,7 @@ import com.matej2.budget_lens.repository.domain.CategoryRepository;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +60,11 @@ public class ExpenseTrackingService {
 
         this.expenseRepository.save(mappedExpense);
         log.info("Updated expense: {}, category: {}", mappedExpense.getNote(), mappedExpense.getCategory());
+    }
+
+    public List<ExpenseResponse> getExpenseByDate(LocalDate startDate, LocalDate endDate, Integer pageNumber, Integer perPage) {
+        PageRequest page = PageRequest.of(pageNumber, perPage);
+        return this.getExpenseByDate(startDate, endDate, page);
     }
 
     public List<ExpenseResponse> getExpenseByDate(LocalDate startDate, LocalDate endDate, Pageable pageable) {

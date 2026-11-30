@@ -1,5 +1,10 @@
 package com.matej2.budget_lens.mapper;
 
+import com.matej2.budget_lens.model.entity.Category;
+import com.matej2.budget_lens.model.entity.Source;
+import com.matej2.budget_lens.repository.domain.SourceRepository;
+import com.matej2.budget_lens.service.domain.CategoryService;
+import lombok.RequiredArgsConstructor;
 import org.mapstruct.Mapper;
 import org.mapstruct.Named;
 
@@ -8,7 +13,16 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 
 @Mapper
-public interface CommonMapperUtils {
+@RequiredArgsConstructor
+public abstract class CommonMapperUtils {
+    private final CategoryService categoryService;
+    private final SourceRepository sourceRepository;
+
+    public CommonMapperUtils(SourceRepository sourceRepository, CategoryService categoryService) {
+        this.sourceRepository = sourceRepository;
+        this.categoryService = categoryService;
+    }
+
     @Named("toBigDecimal")
     static BigDecimal toBigDecimal(Float input) {
         return new BigDecimal(input);
@@ -36,6 +50,21 @@ public interface CommonMapperUtils {
     private static Double round(Integer places, BigDecimal number) {
         BigDecimal rounded = number.setScale(places, RoundingMode.HALF_UP);
         return rounded.doubleValue();
+    }
+
+    @Named("toSource")
+    public Source findOrCreateSource(String sourceName) {
+        return sourceRepository.findBySource(sourceName)
+                .orElseGet(() -> {
+                    Category uncategorizedCategory = this.categoryService.getUncategorizedCategory();
+
+                    Source source = new Source();
+                    source.setSource(sourceName);
+
+                    source.setCategory(uncategorizedCategory);
+
+                    return sourceRepository.save(source);
+                });
     }
 
 }
