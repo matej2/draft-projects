@@ -46,6 +46,19 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
+    public SecurityFilterChain mcpSecurityConfiguration(HttpSecurity http) {
+        return http
+                .securityMatcher("/mcp")
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().permitAll()
+                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .build();
+    }
+
+    @Bean
+    @Order(2)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) {
         return http
                 .securityMatcher("/api/**", "/auth/authenticate", "/error")
@@ -61,7 +74,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(2)
+    @Order(3)
     public SecurityFilterChain registerSecurityFilterChain(HttpSecurity http) {
         return http
                 .securityMatcher("/auth/register")
@@ -76,7 +89,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(3)
+    @Order(4)
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) {
         return http
                 .authorizeHttpRequests(auth -> auth
