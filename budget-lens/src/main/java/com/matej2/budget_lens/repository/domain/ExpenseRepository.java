@@ -32,8 +32,11 @@ public interface ExpenseRepository extends JpaRepository<Expense, Integer> {
                 e.cost
         ),
         COUNT(e.id)
-    ) FROM Expense e INNER JOIN Category c
-            ON e.category.id = c.id
+    ) FROM Expense e
+        INNER JOIN Source s
+            ON e.source.id = s.id
+        INNER JOIN Category c
+            ON c.id = s.category.id
         WHERE
             c.id = :categoryId AND
             e.expenseDate >= :startDate AND

@@ -12,10 +12,8 @@ import org.mapstruct.factory.Mappers;
 public interface ExpenseMapper {
     ExpenseMapper INSTANCE = Mappers.getMapper(ExpenseMapper.class);
 
-    @Mapping(source = "categoryId", target = "category.id")
     Expense expenseRequestToExpense(ExpenseRequest expenseRequest);
 
-    @Mapping(source = "category", target = "category.id")
     Expense expenseResponseToExpense(ExpenseResponse expenseResponse);
 
     @Mapping(source = "negativeTraffic", target = "cost", qualifiedByName = "toBigDecimal")
@@ -23,10 +21,8 @@ public interface ExpenseMapper {
     @Mapping(source = "source", target = "source", qualifiedByName = "toSource")
     Expense csvImportRowToExpense(CSVImportRow csvImportRow);
 
-    @Mapping(source = "category.id", target = "category")
     ExpenseResponse expenseToExpenseResponse(Expense expense);
 
-    @Mapping(source = "category.id", target = "category")
     @Mapping(target = "cost", qualifiedByName = "toTwoDecimals")
     ExpenseResponse expenseToExpenseResponseDisplay(Expense expense);
 }

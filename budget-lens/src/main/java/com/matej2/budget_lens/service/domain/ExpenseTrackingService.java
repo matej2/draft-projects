@@ -1,7 +1,6 @@
 package com.matej2.budget_lens.service.domain;
 
 import com.matej2.budget_lens.mapper.ExpenseMapper;
-import com.matej2.budget_lens.model.entity.Category;
 import com.matej2.budget_lens.model.entity.Expense;
 import com.matej2.budget_lens.model.integration.AiCategorizationResponse;
 import com.matej2.budget_lens.model.request.ExpenseRequest;
@@ -30,14 +29,11 @@ public class ExpenseTrackingService {
 
     @Transactional
     public synchronized void addExpense(ExpenseRequest expense){
-        Category categoryEntity = categoryRepository.findById(expense.categoryId()).orElseThrow();
 
         Expense existingExpense = expenseMapper.expenseRequestToExpense(expense);
-        existingExpense.setCategory(categoryEntity);
+        this.expenseRepository.save(expenseMapper.expenseRequestToExpense(expense));
 
-        this.expenseRepository.save(existingExpense);
-
-        log.info("Saved expense: {}, category: {}", existingExpense.getNote(), existingExpense.getCategory());
+        log.info("Saved expense: {}", existingExpense.getNote());
     }
 
     public synchronized List<ExpenseResponse> getExpenseList(Pageable pageable) {
@@ -59,7 +55,7 @@ public class ExpenseTrackingService {
         mappedExpense.setId(expenseId);
 
         this.expenseRepository.save(mappedExpense);
-        log.info("Updated expense: {}, category: {}", mappedExpense.getNote(), mappedExpense.getCategory());
+        log.info("Updated expense: {}", mappedExpense.getNote());
     }
 
     public List<ExpenseResponse> getExpenseByDate(LocalDate startDate, LocalDate endDate, Integer pageNumber, Integer perPage) {
@@ -84,10 +80,7 @@ public class ExpenseTrackingService {
     }
 
     public Expense applyAiCategorization(AiCategorizationResponse expenseRequest) {
-        Category category = categoryRepository.findById(expenseRequest.categoryId()).stream().findFirst().orElseThrow();
-        Expense expense = expenseRepository.findById(expenseRequest.expenseId()).orElseThrow();
-        expense.setCategory(category);
 
-        return expense;
+        return expenseRepository.findById(expenseRequest.expenseId()).orElseThrow();
     }
 }

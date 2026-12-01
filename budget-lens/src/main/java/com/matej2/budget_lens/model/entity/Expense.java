@@ -26,9 +26,6 @@ public class Expense {
     @Nonnull
     @Past
     private LocalDate expenseDate;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category", nullable = false)
-    private Category category;
     @Nonnull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source", nullable = false)

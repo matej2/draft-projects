@@ -4,7 +4,9 @@ import com.matej2.budget_lens.mapper.ExpenseMapper;
 import com.matej2.budget_lens.model.csv.CSVImportRow;
 import com.matej2.budget_lens.model.entity.Category;
 import com.matej2.budget_lens.model.entity.Expense;
+import com.matej2.budget_lens.model.entity.Source;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
+import com.matej2.budget_lens.repository.domain.SourceRepository;
 import com.matej2.budget_lens.utils.CsvUtils;
 import com.opencsv.CSVReader;
 import com.opencsv.bean.CsvToBeanBuilder;
@@ -27,6 +29,7 @@ public class FileProcessorService {
     private final CategoryService categoryService;
     private final ExpenseMapper expenseMapper = ExpenseMapper.INSTANCE;
     private final ExpenseRepository expenseRepository;
+    private final SourceRepository sourceRepository;
 
     public void saveExpenseListFromFile(MultipartFile file) throws IOException {
         if (CsvUtils.hasCSVFormat(file)) {
@@ -44,8 +47,21 @@ public class FileProcessorService {
 
             List<Expense> expenseList = result.stream()
                     .map(r-> {
+
+                        String sourceName = r.getSource();
+
+                        Source source = sourceRepository
+                                .findBySourceAndCategory(sourceName, uncategorizedCategory)
+                                .orElseGet(() -> {
+                                    Source newSource = new Source();
+                                    newSource.setSource(sourceName);
+                                    newSource.setCategory(uncategorizedCategory);
+                                    sourceRepository.save(newSource);
+                                    return newSource;
+                                });
+
                         Expense mappedExpense = expenseMapper.csvImportRowToExpense(r);
-                        mappedExpense.setCategory(uncategorizedCategory);
+                        mappedExpense.setSource(source);
                         return mappedExpense;
                     })
                     .toList();
