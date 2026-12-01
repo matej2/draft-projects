@@ -1,11 +1,16 @@
 package com.matej2.budget_lens.tool;
 
+import com.matej2.budget_lens.model.request.BudgetRequest;
+import com.matej2.budget_lens.model.response.CategoryResponse;
 import com.matej2.budget_lens.model.response.ExpenseResponse;
+import com.matej2.budget_lens.service.domain.BudgetService;
+import com.matej2.budget_lens.service.domain.CategoryService;
 import com.matej2.budget_lens.service.domain.ExpenseTrackingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
@@ -14,9 +19,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExpenseManager {
     private final ExpenseTrackingService expenseTrackingService;
-    @Tool(description = "Get a page and number of expenses for date range")
+    private final CategoryService categoryService;
+    private final BudgetService budgetService;
+
+    @Tool(description = "Get expenses where expense date is between start date and end date")
     public List<ExpenseResponse> getExpensesForDateRange(
-            @ToolParam(description = "Page for expense list pagination)") Integer page,
+            @ToolParam(description = "Page for expense list pagination. Starting with 0") Integer page,
             @ToolParam(description = "Item count for expense list pagination") Integer perPage,
             @ToolParam(description = "First date for date range in dd-MM-yyyy format (e.g. 30-11-2026)")
             String startDate,
@@ -31,5 +39,25 @@ public class ExpenseManager {
         LocalDate localDateEnd = LocalDate.parse(endDate, formatter);
 
         return expenseTrackingService.getExpenseByDate(localDateStart, localDateEnd, page, perPage);
+    }
+
+    @Tool(description = "Get all categories")
+    public List<CategoryResponse> getCategories() {
+        return categoryService.getAllCategories();
+    }
+
+    @Tool(description = "Save a new budget")
+    public void saveBudget(
+            @ToolParam(description = "Description for budget, constructed using month and category descriptor or any unique expense notes.") String note,
+            @ToolParam(description = "Suggested  budget quota for category") BigDecimal quota,
+            @ToolParam(description = "Category id from category list") Integer categoryId
+    ) {
+        BudgetRequest budgetRequest = new BudgetRequest(
+                note,
+                quota,
+                categoryId,
+                0
+        );
+        budgetService.save(budgetRequest);
     }
 }
