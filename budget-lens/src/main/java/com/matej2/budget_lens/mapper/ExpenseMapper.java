@@ -19,10 +19,13 @@ public interface ExpenseMapper {
     @Mapping(source = "negativeTraffic", target = "cost", qualifiedByName = "toBigDecimal")
     @Mapping(source = "date", target = "expenseDate", qualifiedByName = "toLocalDate")
     @Mapping(source = "source", target = "source", qualifiedByName = "toSource")
+    @Mapping(source = "description", target = "note")
     Expense csvImportRowToExpense(CSVImportRow csvImportRow);
 
+    @Mapping(source = "source.category.id", target = "category")
     ExpenseResponse expenseToExpenseResponse(Expense expense);
 
+    @Mapping(source = "source.category.id", target = "category")
     @Mapping(target = "cost", qualifiedByName = "toTwoDecimals")
     ExpenseResponse expenseToExpenseResponseDisplay(Expense expense);
 }

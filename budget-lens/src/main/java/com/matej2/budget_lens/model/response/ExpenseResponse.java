@@ -11,7 +11,6 @@ public record ExpenseResponse(
     String note,
     BigDecimal cost,
     LocalDate expenseDate,
-    Integer frequency,
     Integer category,
     Integer owner
 ){}
