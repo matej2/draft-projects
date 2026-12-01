@@ -60,7 +60,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
       ADD CHECK (median >= 0),
       ALTER percentile90 SET NOT NULL,
       ADD CHECK (percentile90 >= 0),
-      ADD CHECK (standard_deviation_percent >= 0 AND standard_deviation_percent <= 1 ),
+      ADD CHECK (standard_deviation_percent >= 0),
       ALTER category SET NOT NULL,
       ADD CHECK (expense_count >= 0),
       ALTER updated_at SET NOT NULL,
