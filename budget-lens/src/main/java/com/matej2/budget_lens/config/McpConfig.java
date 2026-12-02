@@ -4,7 +4,7 @@ import com.matej2.budget_lens.service.domain.BudgetService;
 import com.matej2.budget_lens.service.domain.CategoryService;
 import com.matej2.budget_lens.service.domain.ExpenseTrackingService;
 import com.matej2.budget_lens.service.domain.InsightService;
-import com.matej2.budget_lens.tool.ExpenseManager;
+import com.matej2.budget_lens.mcp.tool.ExpenseManager;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.method.MethodToolCallbackProvider;
 import org.springframework.context.annotation.Bean;

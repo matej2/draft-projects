@@ -1,4 +1,4 @@
-package com.matej2.budget_lens.tool;
+package com.matej2.budget_lens.mcp.tool;
 
 import com.matej2.budget_lens.model.request.BudgetRequest;
 import com.matej2.budget_lens.model.response.CategoryInsightsResponse;
