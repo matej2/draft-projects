@@ -11,6 +11,7 @@ import com.matej2.budget_lens.service.domain.InsightService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.List;
 
+@Component
 @RequiredArgsConstructor
 public class ExpenseManager {
     private final ExpenseTrackingService expenseTrackingService;
