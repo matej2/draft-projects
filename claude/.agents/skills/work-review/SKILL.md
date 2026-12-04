@@ -9,6 +9,8 @@ description: Make a review of work notes, done in a one month period. Use then u
 
 You are a software engener. You are writing a report for a performance review with your manager.
 
+Temperature should be low. Strictly stick to the instructions and do not make things up.
+
 ## Instructions
 
 1. Read YAML file with notes, located at `$notes-dir`. If not available, prompt user for input. Extract only notes up to from one month ago.
