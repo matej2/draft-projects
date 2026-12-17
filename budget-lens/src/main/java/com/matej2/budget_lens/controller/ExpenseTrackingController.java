@@ -20,6 +20,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -71,9 +72,9 @@ public class ExpenseTrackingController {
     }
 
     @PostMapping("/expense/upload")
-    public void uploadExpense(@RequestParam("file") MultipartFile file) {
+    public void uploadExpense(@RequestParam("file") MultipartFile file,  Authentication authentication) {
         try {
-            this.fileProcessorService.saveExpenseListFromFile(file);
+            this.fileProcessorService.saveExpenseListFromFile(file, authentication);
         } catch (IOException e) {
             throw new CSVParsingException(e.getMessage());
         }

@@ -5,19 +5,25 @@ import com.matej2.budget_lens.model.csv.CSVImportRow;
 import com.matej2.budget_lens.model.entity.Category;
 import com.matej2.budget_lens.model.entity.Expense;
 import com.matej2.budget_lens.model.entity.Source;
+import com.matej2.budget_lens.model.entity.User;
+import com.matej2.budget_lens.repository.UserRepository;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
 import com.matej2.budget_lens.repository.domain.SourceRepository;
 import com.matej2.budget_lens.utils.CsvUtils;
+import com.matej2.budget_lens.utils.SecurityUtils;
 import com.opencsv.CSVReader;
 import com.opencsv.bean.CsvToBeanBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import static com.matej2.budget_lens.utils.CsvUtils.getCsvReader;
 
@@ -30,8 +36,13 @@ public class FileProcessorService {
     private final ExpenseMapper expenseMapper = ExpenseMapper.INSTANCE;
     private final ExpenseRepository expenseRepository;
     private final SourceRepository sourceRepository;
+    private final UserRepository userRepository;
 
-    public void saveExpenseListFromFile(MultipartFile file) throws IOException {
+    public void saveExpenseListFromFile(MultipartFile file, Authentication authentication) throws IOException {
+        User authenticatedUser = SecurityUtils.toRegisteredUser((org.springframework.security.core.userdetails.User) Objects.requireNonNull(authentication.getPrincipal()));
+
+        User existingUser = Optional.of(userRepository.findByEmail(authenticatedUser.getEmail())).get().orElseThrow();
+
         if (CsvUtils.hasCSVFormat(file)) {
 
             List<CSVImportRow> result;
@@ -62,6 +73,7 @@ public class FileProcessorService {
 
                         Expense mappedExpense = expenseMapper.csvImportRowToExpense(r);
                         mappedExpense.setSource(source);
+                        mappedExpense.setOwner(existingUser);
                         return mappedExpense;
                     })
                     .toList();
