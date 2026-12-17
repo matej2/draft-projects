@@ -15,5 +15,5 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     GRANT USAGE, SELECT ON SEQUENCE client_id_seq TO $APP_USERNAME;
 
     INSERT INTO client (username, password)
-    VALUES ('user','\$2a\$12\$OW5RrNKnsNe4tUj9PvhREeuPZN7WI3Bh3/XomQq68bWaJvOAS7rY.');
+    VALUES ('user','$2a$12$4v54dUIhrwirjXPwYa9XZOxm2x7ppqs9dvKJRBGKve2l89tD3Aqe2');
 EOSQL
