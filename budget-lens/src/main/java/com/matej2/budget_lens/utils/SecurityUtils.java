@@ -2,10 +2,15 @@ package com.matej2.budget_lens.utils;
 
 import com.matej2.budget_lens.model.entity.User;
 
+import java.security.Principal;
+import java.util.Objects;
+
 public class SecurityUtils {
-    public static User toRegisteredUser(org.springframework.security.core.userdetails.User user) {
+
+    public static User toRegisteredUser(Principal principal) {
         User registeredUser = new User();
-        registeredUser.setEmail(user.getUsername());
+        org.springframework.security.core.userdetails.User userDetails = (org.springframework.security.core.userdetails.User) Objects.requireNonNull(principal);
+        registeredUser.setEmail(userDetails.getUsername());
         return registeredUser;
     }
 }

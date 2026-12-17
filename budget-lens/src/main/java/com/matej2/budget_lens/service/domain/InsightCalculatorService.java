@@ -2,6 +2,7 @@ package com.matej2.budget_lens.service.domain;
 
 import com.matej2.budget_lens.model.entity.Budget;
 import com.matej2.budget_lens.model.entity.Expense;
+import com.matej2.budget_lens.model.entity.User;
 import com.matej2.budget_lens.model.jpa.CategoryInsightResultRow;
 import com.matej2.budget_lens.model.request.ExpenseFilterRequest;
 import com.matej2.budget_lens.model.response.CategoryInsightsResponse;
@@ -10,6 +11,7 @@ import com.matej2.budget_lens.repository.domain.BudgetRepository;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -93,13 +95,15 @@ public class InsightCalculatorService {
         CategoryInsightResultRow insightResponse = expenseRepository.getInsightsByCategoryIdByDateBetween(
                 category.id(),
                 expenseRequest.startDate(),
-                expenseRequest.endDate()
+                expenseRequest.endDate(),
+                (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()
         );
         if (insightResponse == null) {
             return null;
         }
 
-        List<Expense> expenseList = expenseRepository.findByExpenseDateBetween(
+        List<Expense> expenseList = expenseRepository.findByOwnerAndExpenseDateBetween(
+                (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal(),
                 expenseRequest.startDate(), expenseRequest.endDate()
         );
 

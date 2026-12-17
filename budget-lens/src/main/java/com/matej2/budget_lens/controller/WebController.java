@@ -2,14 +2,12 @@ package com.matej2.budget_lens.controller;
 
 import com.matej2.budget_lens.exception.CSVParsingException;
 import com.matej2.budget_lens.exception.RecordOverLimitExeption;
-import com.matej2.budget_lens.model.entity.User;
 import com.matej2.budget_lens.model.request.BudgetRequest;
 import com.matej2.budget_lens.model.response.CategoryInsightsResponse;
 import com.matej2.budget_lens.model.response.CategoryResponse;
 import com.matej2.budget_lens.model.response.ExpenseResponse;
 import com.matej2.budget_lens.model.response.FrequencyResponse;
 import com.matej2.budget_lens.service.domain.*;
-import com.matej2.budget_lens.utils.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
@@ -30,7 +28,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import static com.matej2.budget_lens.utils.HttpUtils.getRedirectString;
 
@@ -57,7 +54,7 @@ public class WebController {
                 pageNumber,
                 15,
                 Sort.by("expenseDate").descending());
-        List<ExpenseResponse> expenses = expenseTrackingService.getExpenseListDisplay(sortedByDate);
+        List<ExpenseResponse> expenses = expenseTrackingService.getExpenseListDisplay(sortedByDate, authentication);
 
         Map<String, Object> attributes = webModelProvider.getAttributesForExpenses(pageNumber, expenses);
         model.addAllAttributes(attributes);

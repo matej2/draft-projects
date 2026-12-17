@@ -21,8 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import static com.matej2.budget_lens.utils.CsvUtils.getCsvReader;
@@ -39,7 +39,7 @@ public class FileProcessorService {
     private final UserRepository userRepository;
 
     public void saveExpenseListFromFile(MultipartFile file, Authentication authentication) throws IOException {
-        User authenticatedUser = SecurityUtils.toRegisteredUser((org.springframework.security.core.userdetails.User) Objects.requireNonNull(authentication.getPrincipal()));
+        User authenticatedUser = SecurityUtils.toRegisteredUser((Principal) authentication.getPrincipal());
 
         User existingUser = Optional.of(userRepository.findByEmail(authenticatedUser.getEmail())).get().orElseThrow();
 

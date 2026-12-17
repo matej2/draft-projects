@@ -2,6 +2,7 @@ package com.matej2.budget_lens.repository.domain;
 
 import com.matej2.budget_lens.config.annotation.RecordLimitEnabled;
 import com.matej2.budget_lens.model.entity.Expense;
+import com.matej2.budget_lens.model.entity.User;
 import com.matej2.budget_lens.model.jpa.CategoryInsightResultRow;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,8 +17,10 @@ import java.util.List;
 @RecordLimitEnabled(entityName = "Expense")
 @Repository
 public interface ExpenseRepository extends JpaRepository<Expense, Integer> {
-    List<Expense> findByExpenseDateBetween(LocalDate startDate, LocalDate endDate);
-    Page<Expense> findByExpenseDateBetween(LocalDate startDate, LocalDate endDate, Pageable pageable);
+    List<Expense> findAllByOwner(User owner, Pageable page);
+    List<Expense> findByOwnerAndExpenseDateBetween(User owner, LocalDate startDate, LocalDate endDate);
+    Page<Expense> findByOwnerAndExpenseDateBetween(User owner, LocalDate startDate, LocalDate endDate, Pageable pageable);
+    java.util.Optional<Expense> findByIdAndOwner(Integer id, User owner);
 
     @Query(value = """
     SELECT NEW com.matej2.budget_lens.model.jpa.CategoryInsightResultRow(
@@ -40,11 +43,13 @@ public interface ExpenseRepository extends JpaRepository<Expense, Integer> {
         WHERE
             c.id = :categoryId AND
             e.expenseDate >= :startDate AND
-            e.expenseDate < :endDate
+            e.expenseDate < :endDate AND
+            e.owner = :owner
         GROUP BY c.id
     """)
     CategoryInsightResultRow getInsightsByCategoryIdByDateBetween(
             @Param("categoryId") Integer categoryId,
             @Param("startDate") LocalDate startDate,
-            @Param("endDate") LocalDate endDate);
+            @Param("endDate") LocalDate endDate,
+            @Param("owner") User owner);
 }
