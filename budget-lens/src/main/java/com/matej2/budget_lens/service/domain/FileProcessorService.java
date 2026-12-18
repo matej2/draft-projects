@@ -9,19 +9,17 @@ import com.matej2.budget_lens.model.entity.User;
 import com.matej2.budget_lens.repository.UserRepository;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
 import com.matej2.budget_lens.repository.domain.SourceRepository;
+import com.matej2.budget_lens.service.UserDetailService;
 import com.matej2.budget_lens.utils.CsvUtils;
-import com.matej2.budget_lens.utils.SecurityUtils;
 import com.opencsv.CSVReader;
 import com.opencsv.bean.CsvToBeanBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,9 +35,10 @@ public class FileProcessorService {
     private final ExpenseRepository expenseRepository;
     private final SourceRepository sourceRepository;
     private final UserRepository userRepository;
+    private final UserDetailService userDetailService;
 
-    public void saveExpenseListFromFile(MultipartFile file, Authentication authentication) throws IOException {
-        User authenticatedUser = SecurityUtils.toRegisteredUser((Principal) authentication.getPrincipal());
+    public void saveExpenseListFromFile(MultipartFile file) throws IOException {
+        User authenticatedUser = userDetailService.getCurrentUser();
 
         User existingUser = Optional.of(userRepository.findByEmail(authenticatedUser.getEmail())).get().orElseThrow();
 

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.matej2.budget_lens.mapper.AICategorizationMapper;
 import com.matej2.budget_lens.model.entity.Expense;
 import com.matej2.budget_lens.model.entity.RecordLimit;
+import com.matej2.budget_lens.model.entity.User;
 import com.matej2.budget_lens.model.integration.AiCategorizationRequest;
 import com.matej2.budget_lens.model.integration.AiCategorizationResponse;
 import com.matej2.budget_lens.model.request.ExpenseFilterRequest;
@@ -11,6 +12,7 @@ import com.matej2.budget_lens.model.response.CategoryInsightsResponse;
 import com.matej2.budget_lens.model.response.CategoryResponse;
 import com.matej2.budget_lens.repository.RecordLimiter;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
+import com.matej2.budget_lens.service.UserDetailService;
 import com.matej2.budget_lens.service.domain.CategoryService;
 import com.matej2.budget_lens.service.domain.ExpenseTrackingService;
 import com.matej2.budget_lens.service.domain.InsightCalculatorService;
@@ -46,6 +48,7 @@ public class InsightsCalculatorJob {
     private final RecordLimiter recordLimiter;
     private final InsightCalculatorService insightCalculatorService;
     private final GeminiService geminiService;
+    private final UserDetailService userService;
 
     @Value("${spring.ai.enabled}")
     private boolean isAiEnabled;
@@ -53,6 +56,7 @@ public class InsightsCalculatorJob {
     @Scheduled(fixedDelayString = "15m")
     public void calculateInsights() {
         List<Calendar> treeMonths = DateUtils.generateCalendarInstancesForLastTreeMonths();
+        List<User> allUsers = this.userService.findAll();
 
         treeMonths.forEach(month -> {
             LocalDate firstLocalDate = getFirstDayOfTheMonth(month);
@@ -62,11 +66,14 @@ public class InsightsCalculatorJob {
             ExpenseFilterRequest avgExpenseRequest = new ExpenseFilterRequest(firstLocalDate, lastLocalDate);
 
             List<CategoryResponse> categoryList = categoryService.getAllCategories();
+            List<CategoryInsightsResponse> categoryInsightsResponseList = new ArrayList<>(List.of());
 
-            List<CategoryInsightsResponse> categoryInsightsResponseList = categoryList.stream()
-                    .map(category -> insightCalculatorService.calculateInsightDetails(category, avgExpenseRequest, yearMonth))
-                    .filter(Objects::nonNull)
-                    .toList();
+            for (User user : allUsers) {
+                 categoryInsightsResponseList.addAll(categoryList.stream()
+                        .map(category -> insightCalculatorService.calculateInsightDetails(category, avgExpenseRequest, yearMonth, user))
+                        .filter(Objects::nonNull)
+                        .toList());
+            }
 
             insightService.saveInsightList(categoryInsightsResponseList, yearMonth);
         });
@@ -80,19 +87,22 @@ public class InsightsCalculatorJob {
                 0,
                 50,
                 Sort.by("expenseDate").descending());
+        List<User> users = this.userService.findAll();
 
-        do {
-            expensePage = this.expenseRepository.findByExpenseDateBetween(firstLocalDate, lastLocalDate, sortedByDate);
+        for (User user : users) {
+            do {
+                expensePage = this.expenseRepository.findByOwnerAndExpenseDateBetween(user, firstLocalDate, lastLocalDate, sortedByDate);
 
-            List<AiCategorizationRequest> mappedExpenseList =  expensePage.getContent().stream()
-                    .map(AICategorizationMapper.INSTANCE::expenseToAiCategorizationRequest)
-                    .toList();
+                List<AiCategorizationRequest> mappedExpenseList =  expensePage.getContent().stream()
+                        .map(AICategorizationMapper.INSTANCE::expenseToAiCategorizationRequest)
+                        .toList();
 
-            List<AiCategorizationResponse> aiResponses = geminiService.getAnswer(mappedExpenseList);
-            categorizationResponses.addAll(aiResponses);
-            sortedByDate = sortedByDate.next();
+                List<AiCategorizationResponse> aiResponses = geminiService.getAnswer(mappedExpenseList);
+                categorizationResponses.addAll(aiResponses);
+                sortedByDate = sortedByDate.next();
 
-        } while(expensePage.hasNext());
+            } while(expensePage.hasNext());
+        }
 
         return categorizationResponses;
     }

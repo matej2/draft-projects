@@ -8,12 +8,11 @@ import com.matej2.budget_lens.model.request.ExpenseRequest;
 import com.matej2.budget_lens.model.response.ExpenseResponse;
 import com.matej2.budget_lens.repository.domain.CategoryRepository;
 import com.matej2.budget_lens.repository.domain.ExpenseRepository;
+import com.matej2.budget_lens.service.UserDetailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,29 +28,26 @@ public class ExpenseTrackingService {
     private final ExpenseMapper expenseMapper = ExpenseMapper.INSTANCE;
 
     private final CategoryRepository  categoryRepository;
-
-    private User currentUser() {
-        return (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    }
+    private final UserDetailService userDetailService;
 
     @Transactional
     public synchronized void addExpense(ExpenseRequest expense){
 
         Expense existingExpense = expenseMapper.expenseRequestToExpense(expense);
-        existingExpense.setOwner(currentUser());
+        existingExpense.setOwner(userDetailService.getCurrentUser());
         this.expenseRepository.save(existingExpense);
 
         log.info("Saved expense: {}", existingExpense.getNote());
     }
 
     public synchronized List<ExpenseResponse> getExpenseList(Pageable pageable) {
-        return this.expenseRepository.findAllByOwner(currentUser(), pageable).stream()
+        return this.expenseRepository.findAllByOwner(userDetailService.getCurrentUser(), pageable).stream()
                 .map(expenseMapper::expenseToExpenseResponse)
                 .toList();
     }
 
-    public List<ExpenseResponse> getExpenseListDisplay(Pageable pageable, Authentication authentication) {
-        return this.expenseRepository.findAllByOwner((User) authentication.getPrincipal(), pageable).stream()
+    public List<ExpenseResponse> getExpenseListDisplay(Pageable pageable, User user) {
+        return this.expenseRepository.findAllByOwner(user, pageable).stream()
                 .map(expenseMapper::expenseToExpenseResponseDisplay)
                 .toList();
     }
@@ -59,7 +55,7 @@ public class ExpenseTrackingService {
     @Transactional
     public synchronized void updateExpense(Integer expenseId, ExpenseRequest expenseRequest) {
         Expense mappedExpense = expenseMapper.expenseRequestToExpense(expenseRequest);
-        Expense existing = expenseRepository.findByIdAndOwner(expenseId, currentUser()).orElseThrow();
+        Expense existing = expenseRepository.findByIdAndOwner(expenseId, userDetailService.getCurrentUser()).orElseThrow();
         mappedExpense.setId(existing.getId());
         mappedExpense.setOwner(existing.getOwner());
 
@@ -73,18 +69,18 @@ public class ExpenseTrackingService {
     }
 
     public List<ExpenseResponse> getExpenseByDate(LocalDate startDate, LocalDate endDate, Pageable pageable) {
-        List<Expense> filteredExpense = this.expenseRepository.findByOwnerAndExpenseDateBetween(currentUser(), startDate, endDate, pageable).getContent();
+        List<Expense> filteredExpense = this.expenseRepository.findByOwnerAndExpenseDateBetween(userDetailService.getCurrentUser(), startDate, endDate, pageable).getContent();
 
         return filteredExpense.stream().map(expenseMapper::expenseToExpenseResponse).toList();
     }
 
     public ExpenseResponse getExpenseById(Integer id) {
-        return this.expenseRepository.findByIdAndOwner(id, currentUser()).stream().map(expenseMapper::expenseToExpenseResponse).findFirst().orElseThrow();
+        return this.expenseRepository.findByIdAndOwner(id, userDetailService.getCurrentUser()).stream().map(expenseMapper::expenseToExpenseResponse).findFirst().orElseThrow();
     }
 
     @Transactional
     public synchronized void deleteExpense(Integer id) {
-        Expense expense = expenseRepository.findByIdAndOwner(id, currentUser()).orElseThrow();
+        Expense expense = expenseRepository.findByIdAndOwner(id, userDetailService.getCurrentUser()).orElseThrow();
         expenseRepository.delete(expense);
         log.info("Delete expense with id: {}", id);
     }

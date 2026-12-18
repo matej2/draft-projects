@@ -7,6 +7,7 @@ import com.matej2.budget_lens.model.response.CategoryInsightsResponse;
 import com.matej2.budget_lens.model.response.CategoryResponse;
 import com.matej2.budget_lens.model.response.ExpenseResponse;
 import com.matej2.budget_lens.model.response.FrequencyResponse;
+import com.matej2.budget_lens.service.UserDetailService;
 import com.matej2.budget_lens.service.domain.*;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,6 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -40,13 +40,14 @@ public class WebController {
     private final CategoryService categoryService;
     private final InsightService insightService;
     private final BudgetService budgetService;
+    private final UserDetailService userDetailService;
 
     private final WebModelProvider webModelProvider;
     private final DateTimeFormatter dateTimeFormatter;
 
 
     @GetMapping(WebModelProvider.DASHBOARD_PATH)
-    public String home(Model model, Integer pageNumber, Authentication authentication) {
+    public String home(Model model, Integer pageNumber) {
         if (pageNumber == null || pageNumber < 1) {
             pageNumber = 0;
         }
@@ -54,7 +55,7 @@ public class WebController {
                 pageNumber,
                 15,
                 Sort.by("expenseDate").descending());
-        List<ExpenseResponse> expenses = expenseTrackingService.getExpenseListDisplay(sortedByDate, authentication);
+        List<ExpenseResponse> expenses = expenseTrackingService.getExpenseListDisplay(sortedByDate, userDetailService.getCurrentUser());
 
         Map<String, Object> attributes = webModelProvider.getAttributesForExpenses(pageNumber, expenses);
         model.addAllAttributes(attributes);
@@ -110,9 +111,9 @@ public class WebController {
     }
 
     @PostMapping("/uploadCsv")
-    public String uploadCsv(HttpServletRequest request, @RequestParam("file") MultipartFile file, Authentication authentication) {
+    public String uploadCsv(HttpServletRequest request, @RequestParam("file") MultipartFile file) {
         try {
-            this.fileProcessorService.saveExpenseListFromFile(file, authentication);
+            this.fileProcessorService.saveExpenseListFromFile(file);
         } catch (IOException e) {
             throw new CSVParsingException(e.getMessage());
         }
