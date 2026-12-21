@@ -25,7 +25,6 @@ public class User implements UserDetails {
     private Integer id;
     @Nonnull
     private String email;
-    @Nonnull
     private String password;
 
     @Override

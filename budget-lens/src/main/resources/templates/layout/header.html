@@ -16,7 +16,10 @@
             </th:block>
             <th:block>
                 <th:block th:if="${isAuthenticated}">
-                    <li><a class="nav-item nav-link" href="#" th:href="@{/logout}">Logout</a></li>
+                    <span th:text="'Hello, ' + ${user.getEmail()}"></span>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="nav-item nav-link" type="submit">Logout</button>
+                    </form>
                 </th:block>
             </th:block>
         </ul>

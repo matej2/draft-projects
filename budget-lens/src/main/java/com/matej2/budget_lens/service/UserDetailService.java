@@ -4,6 +4,7 @@ import com.matej2.budget_lens.model.entity.User;
 import com.matej2.budget_lens.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import java.util.Objects;
 @Transactional(readOnly = true)
 public class UserDetailService {
     private final UserRepository userRepository;
+
     public User findByEmail(String email) {
         return userRepository.findByEmail(email).orElse(null);
     }
@@ -26,8 +28,14 @@ public class UserDetailService {
         return userRepository.findAll();
     }
 
+    @Transactional
     public User getCurrentUser() {
-        org.springframework.security.core.userdetails.User userSecurityContext = (org.springframework.security.core.userdetails.User) Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
-        return this.userRepository.findByEmail(Objects.requireNonNull(userSecurityContext).getUsername()).orElseThrow();
+        DefaultOidcUser userSecurityContext = (DefaultOidcUser) Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
+        String email = Objects.requireNonNull(userSecurityContext).getEmail();
+        return userRepository.findByEmail(email)
+                .orElseGet(() -> userRepository.save(User.builder()
+                        .email(email)
+                        .password("test")
+                        .build()));
     }
 }

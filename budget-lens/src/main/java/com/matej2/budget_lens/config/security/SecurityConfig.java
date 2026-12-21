@@ -93,12 +93,11 @@ public class SecurityConfig {
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/budget").permitAll()
+                        .requestMatchers("/", "/budget", "/error", "/login").permitAll()
                         .anyRequest().authenticated())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .authenticationManager(userAuthenticationManager)
+                .oauth2Login(Customizer.withDefaults())
                 .formLogin(Customizer.withDefaults())
-                .logout((logout) -> logout.logoutSuccessUrl("/"))
+                .logout(Customizer.withDefaults())
                 .build();
     }
 
