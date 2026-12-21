@@ -89,7 +89,8 @@ public class WebController {
     }
 
     @GetMapping(WebModelProvider.ABOUT_PATH)
-    public String about() {
+    public String about(Model model) {
+        model.addAllAttributes(webModelProvider.getBaseAttributes("About"));
         return "index";
     }
 

@@ -23,6 +23,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -93,12 +94,19 @@ public class SecurityConfig {
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/budget", "/error", "/login").permitAll()
+                        .requestMatchers("/", "/budget", "/error", "/login", "/about", "/logout").permitAll()
                         .anyRequest().authenticated())
                 .oauth2Login(Customizer.withDefaults())
                 .formLogin(Customizer.withDefaults())
-                .logout(Customizer.withDefaults())
+                .logout(logout -> logout.logoutSuccessHandler(redirectToReferringPage()))
                 .build();
+    }
+
+    private LogoutSuccessHandler redirectToReferringPage() {
+        return (request, response, authentication) -> {
+            String referer = request.getHeader("Referer");
+            response.sendRedirect(referer != null ? referer : "/");
+        };
     }
 
 

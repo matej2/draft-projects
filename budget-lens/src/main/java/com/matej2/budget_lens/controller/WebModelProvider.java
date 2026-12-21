@@ -12,6 +12,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -66,11 +67,19 @@ public class WebModelProvider {
         return !(authentication instanceof AnonymousAuthenticationToken);
     }
 
-    private Map<String, Object> getInitialAttributes(String pageTitle) {
-        return Map.of(
-                "isAuthenticated", isAuthenticated(),
-                "pageTitle", pageTitle
-        );
+    public Map<String, Object> getBaseAttributes(String pageTitle) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        OidcUser user = null;
+        if (authentication != null && authentication.getPrincipal() instanceof OidcUser) {
+            user = (OidcUser) authentication.getPrincipal();
+        }
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put("isAuthenticated", authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken));
+        attributes.put("user", user);
+        attributes.put("pageTitle", pageTitle);
+        return attributes;
     }
 
     private List<InsightsResponse> mapToInsightResponseList(List<CategoryInsightsResponse> categoryInsightsResponses) {
@@ -104,7 +113,7 @@ public class WebModelProvider {
                 mapToInsightResponseList(insightService.getAllInsights())
         );
 
-        Map<String, Object> modelAttributes = new HashMap<>(getInitialAttributes("Main"));
+        Map<String, Object> modelAttributes = new HashMap<>(getBaseAttributes("Main"));
         modelAttributes.putAll(Map.of(
                 "expenses", expenses,
                 "frequencies", frequencyService.getAllFrequencies(),
@@ -122,12 +131,11 @@ public class WebModelProvider {
 
     public Map<String, Object> getAttributesForBudget(List<CategoryInsightsResponse>  categoryInsights, Map<FrequencyResponse, BigDecimal> frequencyToBudget, String yearMonth, CategoryResponse categoryResponse ) {
         String pageTitle = String.format("%s budgets", categoryResponse.name());
-        Map<String, Object> modelAttributes = new HashMap<>(getInitialAttributes(pageTitle));
+        Map<String, Object> modelAttributes = new HashMap<>(getBaseAttributes(pageTitle));
         modelAttributes.putAll(Map.of(
                 "insights", mapToInsightResponseList(categoryInsights),
                 "budgets", mapToInsightBudgetResponse(categoryInsights, frequencyToBudget),
                 "yearMonth", yearMonth,
-                "isAuthenticated", isAuthenticated(),
                 "frequencies", frequencyService.getAllFrequencies(),
                 "categories", List.of(categoryResponse),
                 "budgetRequest", new BudgetRequest(null, null, null, null)
