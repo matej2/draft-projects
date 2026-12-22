@@ -49,6 +49,7 @@ Result of this application would be to provide an insight in recurring and non-r
 ## Architecture notes
 
 - Authentication uses a self-issued JWT (RSA keypair), not a third-party OAuth2 provider.
+- The MCP endpoint uses OAuth 2 authorization code flow through this app's local Spring Authorization Server. Connect MCP clients to `http://localhost:${APP_PORT}/mcp`; sign in with an existing app account. The default development OAuth client is `my-mcp-client` / `secret` with callback `http://localhost:3000/callback`; override these with `mcp.oauth.client-id`, `mcp.oauth.client-secret`, and `mcp.oauth.redirect-uri` before using another client.
 - Anomaly detection is deterministic (statistics only); the LLM is used **only** to turn already-computed numbers into a human-readable explanation — it never decides on its own what counts as "unusual." See `InsightsCalculatorJob` and `InsightExplanationService`.
 - Database access follows least-privilege: the app connects as a dedicated `app_user`, not the Postgres superuser. Schema is created via Flyway.
 

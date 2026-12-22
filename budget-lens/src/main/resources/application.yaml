@@ -27,6 +27,9 @@ spring:
         protocol: STREAMABLE
   security:
     oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:${APP_PORT}
       client:
         registration:
           google:
