@@ -22,6 +22,7 @@ class SecurityConfiguration {
                 )
                 .oauth2ResourceServer(resource -> resource.jwt(Customizer.withDefaults()))
                 .csrf(CsrfConfigurer::disable)
+                .oauth2Login(Customizer.withDefaults())
                 .cors(Customizer.withDefaults())
                 .build();
     }

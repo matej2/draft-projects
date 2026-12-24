@@ -9,27 +9,39 @@ spring:
             client-id: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}
             scope: openid,profile,email
+        provider:
+          github:
+            user-name-attribute: login
       authorizationserver:
         client:
-          default-client:
+          mcp-server:
             token:
-              access-token-time-to-live: 1h
+              authorization-code-time-to-live: PT5M
+              access-token-time-to-live: PT15M
+              refresh-token-time-to-live: P1D
             registration:
-              client-id: "default-client"
-              client-secret: "{noop}default-secret"
+              client-id: "mcp-server"
+              client-secret: "{noop}secret"
               client-authentication-methods:
                 - "client_secret_basic"
-                - "none"
+                - "client_secret_post"
               authorization-grant-types:
                 - "authorization_code"
-                - "client_credentials"
+                - "refresh_token"
               redirect-uris:
-                - "http://127.0.0.1:8080/authorize/oauth2/code/authserver"
-                - "http://localhost:8080/authorize/oauth2/code/authserver"
+                - "http://localhost:8080/authorized"
+                - "http://127.0.0.1:8080/authorize/oauth2/code/mcp"
+                - "http://localhost:8080/authorize/oauth2/code/mcp"
                 # mcp-inspector
                 - "http://localhost:6274/oauth/callback"
                 # claude code
                 - "https://claude.ai/api/mcp/auth_callback"
+              scopes:
+                - "openid"
+                - "profile"
+                - "email"
+                - "mcp.server"
+                - "mcp.tools"
     user:
       # A single user, named "user"
       name: user
