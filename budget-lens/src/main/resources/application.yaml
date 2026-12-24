@@ -29,7 +29,9 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:${APP_PORT}
+          issuer-uri: http://localhost:9095
+          audiences:
+            - mcp-server
       client:
         registration:
           google:
@@ -61,3 +63,9 @@ management:
 
 scheduling:
   enabled: true
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG

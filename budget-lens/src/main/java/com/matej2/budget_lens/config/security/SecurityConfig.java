@@ -65,16 +65,22 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain mcpSecurityConfiguration(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher("/mcp/**")
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated())
+                .securityMatcher(
+                        "/mcp",
+                        "/mcp/**",
+                        "/.well-known/oauth-protected-resource",
+                        "/.well-known/oauth-protected-resource/**"
+                )
+                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
                 .with(
                         McpServerOAuth2Configurer.mcpServerOAuth2(),
-                        mcp -> {
-                            mcp.authorizationServer(issuer);
-                            mcp.validateAudienceClaim(true);
+                        (mcpAuthorization) -> {
+                            mcpAuthorization.authorizationServer(issuer);
+                            mcpAuthorization.validateAudienceClaim(true);
                         }
                 )
                 .build();
@@ -85,7 +91,12 @@ public class SecurityConfig {
     public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) throws Exception {
         OAuth2AuthorizationServerConfigurer authorizationServer = new OAuth2AuthorizationServerConfigurer();
         return http
-                .securityMatcher("/oauth2/**", "/.well-known/**")
+                .securityMatcher(
+                        "/oauth2/**",
+                        "/.well-known/oauth-authorization-server",
+                        "/.well-known/openid-configuration",
+                        "/login/oauth2/**"
+                )
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().authenticated())
                 .with(
@@ -178,6 +189,7 @@ public class SecurityConfig {
         return AuthorizationServerSettings.builder().issuer(issuer).build();
     }
 
+    @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         // Allow all origins for development (use specific origins in production)
