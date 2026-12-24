@@ -10,18 +10,16 @@ spring:
             client-secret: ${GOOGLE_CLIENT_SECRET}
             scope: openid,profile,email
         provider:
+          google:
+            token-uri: https://oauth2.googleapis.com/token
           github:
             user-name-attribute: login
       authorizationserver:
         client:
           mcp-server:
-            token:
-              authorization-code-time-to-live: PT5M
-              access-token-time-to-live: PT15M
-              refresh-token-time-to-live: P1D
             registration:
               client-id: "mcp-server"
-              client-secret: "{noop}secret"
+              client-secret: "{noop}secret"  # {noop} = plain text, for dev only!
               client-authentication-methods:
                 - "client_secret_basic"
                 - "client_secret_post"
@@ -33,6 +31,7 @@ spring:
                 - "http://127.0.0.1:8080/authorize/oauth2/code/mcp"
                 - "http://localhost:8080/authorize/oauth2/code/mcp"
                 # mcp-inspector
+                - "http://127.0.0.1:6274/oauth/callback"
                 - "http://localhost:6274/oauth/callback"
                 # claude code
                 - "https://claude.ai/api/mcp/auth_callback"
@@ -42,6 +41,11 @@ spring:
                 - "email"
                 - "mcp.server"
                 - "mcp.tools"
+            require-proof-key: false  # PKCE disabled for simplicity
+            token:
+              authorization-code-time-to-live: PT5M
+              access-token-time-to-live: PT15M
+              refresh-token-time-to-live: P1D
     user:
       # A single user, named "user"
       name: user
@@ -51,8 +55,18 @@ server:
   port: 9095
   servlet:
     session:
+      tracking-modes: cookie
       cookie:
         # Override the default cookie name (JSESSIONID).
         # This allows running multiple Spring apps on localhost, and they'll each have their own cookie.
         # Otherwise, since the cookies do not take the port into account, they are confused.
         name: MCP_AUTHORIZATION_SERVER_SESSIONID
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+    org.springframework.security.oauth2.client: DEBUG
+    org.springframework.security.oauth2.server.authorization: DEBUG
+    org.springframework.security.authentication: DEBUG
